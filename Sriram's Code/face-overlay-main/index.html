@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sriram FaceSwap</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    html,body {margin:0;padding:0;background:#111;color:#eee;font-family:system-ui;}
+    #container {display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;}
+    #view {display:flex;flex-direction:row;align-items:flex-start;gap:16px;}
+    canvas, video {border-radius:8px;box-shadow:0 0 0 1px #222, 0 4px 16px -4px #000;}
+    #debug {font-size:12px;opacity:.8;}
+    #video {display:none;}
+    h2 {margin:4px 0 8px;font-weight:500;letter-spacing:.5px;}
+    .label {text-align:center;font-size:13px;margin-top:4px;opacity:.8;}
+    .panel {display:flex;flex-direction:column;align-items:center;}
+  </style>
+  <!-- MediaPipe FaceMesh CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <!-- d3-delaunay for triangulation -->
+  <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script>
+</head>
+<body>
+  <div id="container">
+    <h2>Sriram Ramnath FaceSwap</h2>
+    <video id="video" playsinline></video>
+    <div id="view">
+      <div class="panel">
+        <canvas id="track" width="640" height="480"></canvas>
+        <div class="label">Tracking (landmarks)</div>
+      </div>
+      <div class="panel">
+        <canvas id="output" width="640" height="480"></canvas>
+        <div class="label">Overlay Output</div>
+      </div>
+    </div>
+    <div id="debug"></div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

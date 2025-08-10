@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaPipe Hand Tracking Wireframe</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+
+        .container {
+            position: relative;
+            display: inline-block;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 640px;
+            height: 480px;
+            background: black;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        input[type="range"] {
+            width: 100px;
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.2);
+        }
+
+        #status {
+            margin-top: 10px;
+            padding: 10px;
+            background: #333;
+            border-radius: 5px;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .info {
+            margin-top: 20px;
+            max-width: 640px;
+            padding: 15px;
+            background: #2a2a2a;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .landmark-count {
+            margin-top: 10px;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>MediaPipe Hand Tracking - Wireframe Visualization</h1>
+    
+    <div class="container">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="canvas" width="640" height="480"></canvas>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Point Size</label>
+            <input type="range" id="pointSize" min="1" max="15" value="6">
+        </div>
+        
+        <div class="control-group">
+            <label>Line Width</label>
+            <input type="range" id="lineWidth" min="1" max="8" value="2">
+        </div>
+        
+        <div class="control-group">
+            <label>Show Points</label>
+            <input type="checkbox" id="showPoints" checked>
+        </div>
+        
+        <div class="control-group">
+            <label>Show Connections</label>
+            <input type="checkbox" id="showConnections" checked>
+        </div>
+        
+        <div class="control-group">
+            <label>Show Labels</label>
+            <input type="checkbox" id="showLabels">
+        </div>
+    </div>
+
+    <div id="status">Initializing...</div>
+    
+    <div class="landmark-count" id="landmarkCount"></div>
+
+    <div class="info">
+        <h3>Controls:</h3>
+        <ul>
+            <li><strong>Point Size:</strong> Adjust the size of landmark dots</li>
+            <li><strong>Line Width:</strong> Adjust the thickness of connection lines</li>
+            <li><strong>Show Points:</strong> Toggle landmark points visibility</li>
+            <li><strong>Show Connections:</strong> Toggle wireframe connections</li>
+            <li><strong>Show Labels:</strong> Toggle landmark name labels</li>
+        </ul>
+        <p>This demo uses MediaPipe to detect and track hand landmarks in real-time, displaying a wireframe representation of your hand structure.</p>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Draw Claude - AI Hand Gesture Drawing</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="toolbar" id="toolbar">
+        <div class="logo">🎨 HandDraw Claude</div>
+        <div class="controls-group">
+            <div class="control-item">
+                <label for="brushSize">Brush Size</label>
+                <input id="brushSize" type="range" min="2" max="50" value="8" />
+                <span id="brushSizeValue">8</span>
+            </div>
+            <div class="control-item">
+                <label for="colorPicker">Color</label>
+                <input id="colorPicker" type="color" value="#ff4757" />
+            </div>
+            <div class="tool-buttons">
+                <button id="brushBtn" class="tool-btn active" title="Brush Tool">🖌️</button>
+                <button id="eraserBtn" class="tool-btn" title="Eraser (3-finger pinch)">🧽</button>
+                <button id="clearBtn" class="tool-btn" title="Clear Canvas (Double palm)">🗑️</button>
+                <button id="undoBtn" class="tool-btn" title="Undo">↶</button>
+                <button id="redoBtn" class="tool-btn" title="Redo">↷</button>
+            </div>
+            <div class="preset-colors">
+                <div class="color-preset" data-color="#ff4757" style="background: #ff4757"></div>
+                <div class="color-preset" data-color="#2ed573" style="background: #2ed573"></div>
+                <div class="color-preset" data-color="#1e90ff" style="background: #1e90ff"></div>
+                <div class="color-preset" data-color="#ffa502" style="background: #ffa502"></div>
+                <div class="color-preset" data-color="#8b5cf6" style="background: #8b5cf6"></div>
+                <div class="color-preset" data-color="#000000" style="background: #000000"></div>
+            </div>
+            <button id="saveBtn" class="tool-btn" title="Save Drawing">💾</button>
+        </div>
+        <div class="status-info">
+            <div class="status" id="status">Loading camera...</div>
+            <div class="gesture-indicator" id="gestureIndicator">✋ Ready</div>
+        </div>
+    </header>
+
+    <main class="canvas-container">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="drawCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+            <div class="placeholder-content">
+                <div class="camera-icon">📹</div>
+                <h3>Camera Loading...</h3>
+                <p>Please allow camera access when prompted</p>
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+        <div class="help-overlay" id="helpOverlay">
+            <h3>Hand Gesture Controls</h3>
+            <ul>
+                <li>👆 <strong>Index Finger Extended:</strong> Draw mode</li>
+                <li>🤏 <strong>Pinch (Index + Thumb):</strong> Draw stroke</li>
+                <li>🤏 <strong>3-Finger Pinch:</strong> Toggle Eraser</li>
+                <li>✋ <strong>Open Palm (Double):</strong> Clear Canvas</li>
+                <li>👌 <strong>OK Gesture:</strong> Undo</li>
+                <li>✊ <strong>Closed Fist:</strong> Stop Drawing</li>
+            </ul>
+            <button id="closeHelp">Got it!</button>
+        </div>
+    </main>
+
+    <footer class="help-bar">
+        <button id="toggleHelp" class="help-btn">❓ Help</button>
+        <span class="help-text">
+            Draw with your index finger extended, pinch to make strokes. Use gestures for tools!
+        </span>
+        <div class="performance-info">
+            FPS: <span id="fpsCounter">0</span>
+        </div>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

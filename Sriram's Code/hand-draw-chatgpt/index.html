@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hand Draw</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="toolbar" id="toolbar">
+    <div class="logo">HandDraw</div>
+    <div class="group">
+      <label>Brush
+        <input id="brushSize" type="range" min="1" max="40" value="6" />
+      </label>
+      <input id="colorPicker" type="color" value="#ff4757" />
+      <button id="eraserBtn" title="Eraser (Pinch with 3 fingers)">Eraser</button>
+      <button id="clearBtn" title="Clear (Double open palm)">Clear</button>
+      <button id="undoBtn" title="Undo (Circle gesture)">Undo</button>
+      <button id="redoBtn" title="Redo">Redo</button>
+      <button id="downloadBtn" title="Download">Save</button>
+    </div>
+    <div class="status" id="status">Loading model...</div>
+  </header>
+  <main>
+    <video id="video" playsinline></video>
+    <canvas id="drawCanvas"></canvas>
+    <canvas id="overlay" class="overlay"></canvas>
+  </main>
+  <footer class="help">
+    <p>Gesture hints: Index finger to draw. 2-finger pinch to pan canvas (future). 3-finger pinch = Eraser toggle. Open palm double = Clear. Thumb-index pinch release quickly = Tap / point color swatch (future).</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

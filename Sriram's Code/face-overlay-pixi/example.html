@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Face Morphing Engine - AI Face Overlay</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #667eea;
+      --secondary-color: #764ba2;
+      --accent-color: #f093fb;
+      --success-color: #4ade80;
+      --warning-color: #fbbf24;
+      --error-color: #f87171;
+      --bg-primary: #0f0f23;
+      --bg-secondary: #1a1a2e;
+      --bg-tertiary: #16213e;
+      --bg-card: #1e1e3f;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --border-color: #374151;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .background-pattern {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.03;
+      background-image: 
+        radial-gradient(circle at 25% 25%, var(--primary-color) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, var(--accent-color) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 30px 0;
+    }
+
+    .header h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      text-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .displays {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+    
+    .display-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .display-panel:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(102, 126, 234, 0.1);
+      border-color: var(--primary-color);
+    }
+
+    .display-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+      border-radius: 20px 20px 0 0;
+    }
+    
+    .display-panel h3 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0 0 20px 0;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .display-panel h3 i {
+      font-size: 1.2rem;
+      color: var(--primary-color);
+    }
+    
+    .canvas-container {
+      background: var(--bg-tertiary);
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 15px;
+      border: 2px solid var(--border-color);
+      transition: border-color 0.3s ease;
+      position: relative;
+    }
+
+    .canvas-container:hover {
+      border-color: var(--primary-color);
+    }
+
+    .canvas-container::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, transparent 30%, rgba(102, 126, 234, 0.05) 50%, transparent 70%);
+      pointer-events: none;
+    }
+    
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 13px;
+    }
+
+    .display-panel p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+    
+    .controls {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .controls::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+      border-radius: 20px 20px 0 0;
+    }
+
+    .controls h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 25px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls h3 i {
+      color: var(--success-color);
+    }
+    
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+    }
+    
+    .control-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .control-group:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .control-group h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin: 0 0 20px 0;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group h4 i {
+      font-size: 1rem;
+    }
+    
+    .slider-control {
+      margin: 15px 0;
+    }
+    
+    .slider-control label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    
+    .slider-control input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      outline: none;
+      margin-bottom: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .slider-control input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+
+    .slider-control input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+    }
+
+    .slider-control input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+    
+    .slider-value {
+      text-align: center;
+      font-weight: 600;
+      color: var(--success-color);
+      font-size: 0.9rem;
+      background: var(--bg-tertiary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      min-width: 50px;
+    }
+    
+    .checkbox-control {
+      margin: 12px 0;
+    }
+    
+    .checkbox-control label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .checkbox-control label:hover {
+      color: var(--text-primary);
+    }
+    
+    .checkbox-control input[type="checkbox"] {
+      margin-right: 10px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+    
+    .file-control {
+      margin: 15px 0;
+    }
+
+    .file-control label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    
+    .file-control input[type="file"] {
+      width: 100%;
+      margin: 8px 0;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .file-control input[type="file"]:hover {
+      border-color: var(--primary-color);
+      background: var(--bg-secondary);
+    }
+    
+    .button {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .button:hover::before {
+      left: 100%;
+    }
+    
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .button:active {
+      transform: translateY(0);
+    }
+    
+    .status {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 25px;
+      font-family: 'Inter', monospace;
+      font-size: 0.9rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--warning-color), var(--success-color));
+      border-radius: 20px 20px 0 0;
+    }
+    
+    .status h4 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0 0 20px 0;
+      color: var(--warning-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status h4 i {
+      color: var(--warning-color);
+    }
+    
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .metric {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+    }
+
+    .metric:hover {
+      transform: translateY(-3px);
+      border-color: var(--success-color);
+      box-shadow: 0 8px 20px rgba(74, 222, 128, 0.1);
+    }
+    
+    .metric-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--success-color);
+      margin-bottom: 5px;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+    }
+    
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #statusText {
+      margin-top: 20px;
+      padding: 15px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      border-left: 4px solid var(--success-color);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .loading {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .container > * {
+      animation: slideInUp 0.6s ease-out forwards;
+    }
+
+    .container > *:nth-child(2) { animation-delay: 0.1s; }
+    .container > *:nth-child(3) { animation-delay: 0.2s; }
+    .container > *:nth-child(4) { animation-delay: 0.3s; }
+    .container > *:nth-child(5) { animation-delay: 0.4s; }
+    
+    @media (max-width: 1024px) {
+      .displays {
+        grid-template-columns: 1fr;
+      }
+      
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .header p {
+        font-size: 1rem;
+      }
+
+      .control-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="background-pattern"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-brain"></i> AI Face Morphing Engine</h1>
+      <p>Advanced real-time face tracking and image morphing with complete face overlay coverage powered by MediaPipe and PixiJS</p>
+    </div>
+    
+    <div class="displays">
+      <div class="display-panel">
+        <h3><i class="fas fa-video"></i> Face Tracking</h3>
+        <div class="canvas-container">
+          <canvas id="trackingCanvas" width="640" height="480"></canvas>
+        </div>
+        <p>MediaPipe 3D face mesh with 468 landmarks for precise tracking</p>
+      </div>
+      
+      <div class="display-panel">
+        <h3><i class="fas fa-magic"></i> Morphed Output</h3>
+        <div class="canvas-container" id="pixiContainer">
+          <!-- PixiJS canvas will be inserted here -->
+        </div>
+        <p>Real-time triangular mesh morphing with complete face coverage</p>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <h3><i class="fas fa-sliders-h"></i> Morphing Controls</h3>
+      <div class="control-grid">
+        <div class="control-group">
+          <h4><i class="fas fa-cogs"></i> Core Parameters</h4>
+          
+          <div class="slider-control">
+            <label>Morph Strength</label>
+            <input type="range" id="morphStrength" min="0" max="1" step="0.01" value="0.8">
+            <div class="slider-value" id="morphValue">0.80</div>
+          </div>
+          
+          <div class="slider-control">
+            <label>Mesh Density</label>
+            <input type="range" id="meshDensity" min="20" max="100" step="5" value="50">
+            <div class="slider-value" id="densityValue">50</div>
+          </div>
+          
+          <div class="slider-control">
+            <label>Temporal Smoothing</label>
+            <input type="range" id="smoothing" min="0" max="0.9" step="0.05" value="0.65">
+            <div class="slider-value" id="smoothValue">0.65</div>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <h4><i class="fas fa-image"></i> Overlay Image</h4>
+          
+          <div class="file-control">
+            <label>Upload Custom Image:</label>
+            <input type="file" id="imageUpload" accept="image/*">
+            <button class="button" onclick="loadDefaultOverlay()">
+              <i class="fas fa-undo"></i> Reset to Default
+            </button>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <h4><i class="fas fa-eye"></i> Display Options</h4>
+          
+          <div class="checkbox-control">
+            <label>
+              <input type="checkbox" id="faceMask">
+              <i class="fas fa-mask"></i> Face Boundary Masking
+            </label>
+          </div>
+          
+          <div class="checkbox-control">
+            <label>
+              <input type="checkbox" id="showWireframe">
+              <i class="fas fa-project-diagram"></i> Show Wireframe
+            </label>
+          </div>
+          
+          <div class="checkbox-control">
+            <label>
+              <input type="checkbox" id="showLandmarks" checked>
+              <i class="fas fa-map-marker-alt"></i> Show Landmarks
+            </label>
+          </div>
+          
+          <div class="checkbox-control">
+            <label>
+              <input type="checkbox" id="performanceMode" checked>
+              <i class="fas fa-rocket"></i> Performance Mode
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="status">
+      <h4><i class="fas fa-chart-line"></i> Performance Metrics</h4>
+      <div class="metrics" id="metricsContainer">
+        <div class="metric">
+          <div class="metric-value" id="fpsMetric">--</div>
+          <div class="metric-label"><i class="fas fa-tachometer-alt"></i> FPS</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="triangleMetric">--</div>
+          <div class="metric-label"><i class="fas fa-shapes"></i> Triangles</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="landmarkMetric">--</div>
+          <div class="metric-label"><i class="fas fa-map-pin"></i> Landmarks</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="frameMetric">--</div>
+          <div class="metric-label"><i class="fas fa-film"></i> Frames</div>
+        </div>
+      </div>
+      <div id="statusText" class="loading">
+        <i class="fas fa-spinner fa-pulse"></i> Initializing face morphing engine...
+      </div>
+    </div>
+  </div>
+  
+  <!-- Hidden video element -->
+  <video id="videoElement" style="display: none;" playsinline></video>
+  
+  <!-- Required Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.0/dist/pixi.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script>
+  
+  <!-- Face Morphing Engine -->
+  <script src="face-morphing-engine.js"></script>
+  
+  <script>
+    // Application instance
+    let morphingEngine = null;
+    let metricsUpdateInterval = null;
+    
+    // Initialize the application
+    async function initializeApp() {
+      try {
+        // Create engine instance
+        morphingEngine = new FaceMorphingEngine({
+          canvasSize: { w: 640, h: 480 },
+          smoothing: 0.65,
+          morphStrength: 0.8,
+          meshDensity: 50,
+          faceMaskOnly: false,  // No face masking for complete coverage
+          showWireframe: false,
+          showLandmarks: true,
+          performanceMode: true
+        });
+        
+        // Get DOM elements
+        const pixiContainer = document.getElementById('pixiContainer');
+        const videoElement = document.getElementById('videoElement');
+        const trackingCanvas = document.getElementById('trackingCanvas');
+        
+        // Initialize engine
+        await morphingEngine.initialize(pixiContainer, videoElement, trackingCanvas);
+        
+        // Setup controls
+        setupControls();
+        
+        // Start metrics monitoring
+        startMetricsMonitoring();
+        
+        updateStatusText('✅ Face morphing engine ready! Position your face in the camera view.');
+        
+      } catch (error) {
+        console.error('Failed to initialize application:', error);
+        updateStatusText('❌ Failed to initialize: ' + error.message);
+      }
+    }
+    
+    // Setup control event listeners
+    function setupControls() {
+      // Sliders
+      document.getElementById('morphStrength').addEventListener('input', (e) => {
+        const value = parseFloat(e.target.value);
+        morphingEngine.setMorphStrength(value);
+        document.getElementById('morphValue').textContent = value.toFixed(2);
+      });
+      
+      document.getElementById('meshDensity').addEventListener('input', (e) => {
+        const value = parseInt(e.target.value);
+        morphingEngine.setMeshDensity(value);
+        document.getElementById('densityValue').textContent = value;
+      });
+      
+      document.getElementById('smoothing').addEventListener('input', (e) => {
+        const value = parseFloat(e.target.value);
+        morphingEngine.setSmoothing(value);
+        document.getElementById('smoothValue').textContent = value.toFixed(2);
+      });
+      
+      // New precision masking controls - REMOVED (no holes in current implementation)
+      
+      // Checkboxes
+      document.getElementById('faceMask').addEventListener('change', (e) => {
+        morphingEngine.toggleFaceMask(e.target.checked);
+      });
+      
+      document.getElementById('showWireframe').addEventListener('change', (e) => {
+        morphingEngine.toggleWireframe(e.target.checked);
+      });
+      
+      document.getElementById('showLandmarks').addEventListener('change', (e) => {
+        morphingEngine.toggleLandmarks(e.target.checked);
+      });
+      
+      document.getElementById('performanceMode').addEventListener('change', (e) => {
+        morphingEngine.config.performanceMode = e.target.checked;
+        updateStatusText(e.target.checked ? 
+          '⚡ Performance mode enabled' : 
+          '🎨 Quality mode enabled');
+      });
+      
+      // File upload
+      document.getElementById('imageUpload').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          updateStatusText('📷 Loading custom overlay...');
+          const reader = new FileReader();
+          reader.onload = async (event) => {
+            const success = await morphingEngine.loadCustomOverlay(event.target.result);
+            updateStatusText(success ? 
+              '✅ Custom overlay loaded successfully' : 
+              '❌ Failed to load custom overlay');
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+    
+    // Load default overlay
+    async function loadDefaultOverlay() {
+      if (morphingEngine) {
+        updateStatusText('🔄 Loading default overlay...');
+        const success = await morphingEngine.loadCustomOverlay('face.jpg');
+        updateStatusText(success ? 
+          '✅ Default overlay loaded' : 
+          '❌ Failed to load default overlay');
+      }
+    }
+    
+    // Start performance metrics monitoring
+    function startMetricsMonitoring() {
+      metricsUpdateInterval = setInterval(() => {
+        if (morphingEngine) {
+          const metrics = morphingEngine.getPerformanceMetrics();
+          
+          document.getElementById('fpsMetric').textContent = metrics.fps.toFixed(1);
+          document.getElementById('triangleMetric').textContent = Math.floor(metrics.triangleCount);
+          document.getElementById('landmarkMetric').textContent = metrics.landmarkCount;
+          document.getElementById('frameMetric').textContent = metrics.frameCount;
+        }
+      }, 1000);
+    }
+    
+    // Update status text
+    function updateStatusText(text) {
+      const statusEl = document.getElementById('statusText');
+      statusEl.textContent = text;
+      
+      // Remove loading animation when ready
+      if (text.includes('✅') || text.includes('ready')) {
+        statusEl.classList.remove('loading');
+        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> ${text}`;
+      } else if (text.includes('❌') || text.includes('Failed')) {
+        statusEl.classList.remove('loading');
+        statusEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${text}`;
+      } else if (text.includes('🔄') || text.includes('Loading')) {
+        statusEl.classList.add('loading');
+        statusEl.innerHTML = `<i class="fas fa-spinner fa-pulse"></i> ${text}`;
+      } else {
+        statusEl.innerHTML = `<i class="fas fa-info-circle"></i> ${text}`;
+      }
+    }
+    
+    // Handle page unload
+    window.addEventListener('beforeunload', () => {
+      if (morphingEngine) {
+        morphingEngine.destroy();
+      }
+      
+      if (metricsUpdateInterval) {
+        clearInterval(metricsUpdateInterval);
+      }
+    });
+    
+    // Start the application when page loads
+    window.addEventListener('load', initializeApp);
+    
+    // Handle camera permission errors gracefully
+    window.addEventListener('error', (e) => {
+      if (e.message.includes('camera') || e.message.includes('media')) {
+        updateStatusText('❌ Camera access required. Please allow camera permissions and refresh.');
+      }
+    });
+  </script>
+</body>
+</html>
